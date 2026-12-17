@@ -1,9 +1,9 @@
 {
   "name": "infinite-island-server",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
-  "description": "WebSocket match server for Infinite Island, a lightweight 3D battle-royale prototype.",
+  "description": "Infinite Island: Zero Hour \u2014 third-person 3D battle-royale prototype with character animation, Pulse Rifle combat, loot, bots, invasions and build mode.",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js"

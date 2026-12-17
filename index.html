@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#101b2b" />
-  <meta name="description" content="Infinite Island — a lightweight 3D battle-royale prototype on a 20x wider island with bot-filled matches and player invasions." />
-  <title>Infinite Island</title>
+  <meta name="description" content="Infinite Island: Zero Hour — a colorful, stylized 3D battle-royale prototype with bot-filled matches, player invasions and a huge island." />
+  <title>Infinite Island: Zero Hour</title>
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -34,18 +34,24 @@
         </div>
         <button id="open-settings" class="button button-secondary settings-menu-button">GRAPHICS &amp; GAME SETTINGS</button>
         <div id="menu-status" class="menu-status">Online play needs the separate game server. Practice works locally.</div>
-        <div class="menu-foot">WASD move · Mouse aim · E scan signals · Space jump</div>
+        <div class="menu-foot"><span>WASD</span> MOVE <span>SHIFT</span> SPRINT <span>SPACE</span> JUMP <span>LMB</span> FIRE <span>RMB</span> AIM <span>F</span> LOOT</div>
       </div>
       <div class="menu-side-note">100 PLAYER MATCHES<br />BOT-FILLED LOBBIES<br />LIVE PLAYER INVASIONS</div>
     </section>
 
     <header id="top-hud" class="hud hidden">
-      <div class="brand-mark">INFINITE <b>ISLAND</b></div>
+      <div class="brand-mark">INFINITE <b>ISLAND</b><small>ZERO HOUR</small></div>
       <div class="hud-pill"><span class="dot"></span><span id="connection-label">PRACTICE</span></div>
       <div class="hud-pill">ALIVE <strong id="alive-count">61</strong><span class="muted">/ 100</span></div>
       <div class="hud-pill">STORM <strong id="storm-label">100%</strong></div>
       <button id="hud-open-settings" class="button button-secondary hud-settings">SETTINGS</button>
     </header>
+    <div id="compass-panel" class="compass-panel hidden"><canvas id="compass-canvas" width="560" height="54" aria-label="Compass"></canvas></div>
+    <aside id="minimap-panel" class="minimap-panel hidden">
+      <div class="minimap-heading"><span>ISLAND RADAR</span><b>LIVE</b></div>
+      <canvas id="minimap-canvas" width="190" height="190" aria-label="Island minimap"></canvas>
+      <div class="minimap-footer">YOU ARE HERE <i></i></div>
+    </aside>
 
     <div id="event-banner" class="event-banner hidden">
       <div class="event-kicker">INCOMING EVENT</div>
@@ -57,24 +63,33 @@
       <div class="drop-card">
         <div class="eyebrow">REINFORCEMENT DROP</div>
         <h2>CHOOSE YOUR<br /><span>LANDING ZONE</span></h2>
-        <p>You are joining the island as an invader. Your signal scanner and drift glider are ready.</p>
+        <p>Pick a drop zone, dive toward the island and glide in. Your Pulse Rifle is ready when you land.</p>
         <div id="zone-options" class="zone-options"></div>
       </div>
     </section>
 
     <div id="crosshair" class="crosshair hidden"><i></i><b></b></div>
+    <div id="loot-prompt" class="loot-prompt hidden">F  ·  OPEN LOOT CACHE</div>
+    <div id="build-panel" class="build-panel hidden"><b>BUILD MODE</b><span id="build-piece-name">WALL</span><span><strong id="build-materials">100</strong> WOOD</span><small>B TO EXIT · G CHANGE · Z ROTATE · LMB PLACE</small></div>
 
     <section id="bottom-hud" class="bottom-hud hidden">
       <div class="health-card">
-        <div class="health-caption">HEALTH</div>
+        <div class="health-caption">HEALTH <span id="shield-number">0 SHIELD</span></div>
         <div class="health-track"><div id="health-fill" class="health-fill"></div></div>
+        <div class="shield-track"><div id="shield-fill" class="shield-fill"></div></div>
         <div class="health-numbers"><strong id="health-number">100</strong><span>HP</span></div>
       </div>
-      <div class="gear-card">
-        <div class="gear-icon">◉</div>
-        <div><div class="gear-name">SIGNAL SCANNER</div><div class="gear-hint">E SCAN · FINDS NEARBY SIGNALS</div></div>
+      <div class="gear-card weapon-card">
+        <div class="gear-icon weapon-icon">✦</div>
+        <div class="weapon-info"><div class="gear-name" id="weapon-label">PULSE RIFLE</div><div class="gear-hint">ENERGY · AUTO</div></div>
+        <div class="ammo-readout"><strong id="ammo-count">24</strong><span>/ <i id="reserve-count">96</i></span></div>
       </div>
-      <div class="controls-hint">WASD MOVE <span>·</span> SPACE JUMP <span>·</span> E SCAN <span>·</span> P SETTINGS <span>·</span> ESC RELEASE MOUSE</div>
+      <div class="quickbar" aria-label="Equipment slots">
+        <div class="quick-slot selected"><b>1</b><span>✦</span><small>RIFLE</small></div>
+        <div class="quick-slot"><b>2</b><span>＋</span><small>MEDKIT</small><em id="medkit-count" class="slot-count">1</em></div>
+        <div class="quick-slot"><b>3</b><span>⌁</span><small>SCANNER</small></div>
+      </div>
+      <div class="controls-hint">WASD MOVE <span>·</span> SHIFT SPRINT <span>·</span> CTRL SLIDE <span>·</span> SPACE JUMP <span>·</span> LMB FIRE/BUILD <span>·</span> RMB AIM <span>·</span> R RELOAD <span>·</span> F LOOT <span>·</span> B BUILD</div>
     </section>
 
     <div id="kill-feed" class="kill-feed"></div>
