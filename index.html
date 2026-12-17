@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101b2b" />
+  <meta name="description" content="Infinite Island — a lightweight 3D battle-royale prototype on a 20x wider island with bot-filled matches and player invasions." />
+  <title>Infinite Island</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="3D game view"></canvas>
+
+    <section id="menu-screen" class="screen">
+      <div class="menu-card">
+        <div class="eyebrow">A 3D LAST-PLAYER-STANDING GAME</div>
+        <h1>INFINITE<br /><span>ISLAND</span></h1>
+        <p class="menu-copy">Explore a 20x wider island. Outlast the bots. Watch for the invasion.</p>
+        <label for="player-name">PLAYER NAME</label>
+        <input id="player-name" maxlength="16" value="Player" autocomplete="nickname" />
+        <label for="server-url">MULTIPLAYER SERVER URL <span>(for online play)</span></label>
+        <input id="server-url" placeholder="wss://your-server.example" autocomplete="url" />
+        <div class="menu-actions">
+          <button id="play-online" class="button button-primary">PLAY ONLINE</button>
+          <button id="play-practice" class="button button-secondary">PRACTICE WITH BOTS</button>
+        </div>
+        <button id="open-settings" class="button button-secondary settings-menu-button">GRAPHICS &amp; GAME SETTINGS</button>
+        <div id="menu-status" class="menu-status">Online play needs the separate game server. Practice works locally.</div>
+        <div class="menu-foot">WASD move · Mouse aim · E scan signals · Space jump</div>
+      </div>
+      <div class="menu-side-note">100 PLAYER MATCHES<br />BOT-FILLED LOBBIES<br />LIVE PLAYER INVASIONS</div>
+    </section>
+
+    <header id="top-hud" class="hud hidden">
+      <div class="brand-mark">INFINITE <b>ISLAND</b></div>
+      <div class="hud-pill"><span class="dot"></span><span id="connection-label">PRACTICE</span></div>
+      <div class="hud-pill">ALIVE <strong id="alive-count">61</strong><span class="muted">/ 100</span></div>
+      <div class="hud-pill">STORM <strong id="storm-label">100%</strong></div>
+      <button id="hud-open-settings" class="button button-secondary hud-settings">SETTINGS</button>
+    </header>
+
+    <div id="event-banner" class="event-banner hidden">
+      <div class="event-kicker">INCOMING EVENT</div>
+      <div class="event-title">INFINITES ARE INVADING</div>
+      <div class="event-subtitle">New players are dropping into the match.</div>
+    </div>
+
+    <section id="drop-screen" class="drop-screen hidden">
+      <div class="drop-card">
+        <div class="eyebrow">REINFORCEMENT DROP</div>
+        <h2>CHOOSE YOUR<br /><span>LANDING ZONE</span></h2>
+        <p>You are joining the island as an invader. Your signal scanner and drift glider are ready.</p>
+        <div id="zone-options" class="zone-options"></div>
+      </div>
+    </section>
+
+    <div id="crosshair" class="crosshair hidden"><i></i><b></b></div>
+
+    <section id="bottom-hud" class="bottom-hud hidden">
+      <div class="health-card">
+        <div class="health-caption">HEALTH</div>
+        <div class="health-track"><div id="health-fill" class="health-fill"></div></div>
+        <div class="health-numbers"><strong id="health-number">100</strong><span>HP</span></div>
+      </div>
+      <div class="gear-card">
+        <div class="gear-icon">◉</div>
+        <div><div class="gear-name">SIGNAL SCANNER</div><div class="gear-hint">E SCAN · FINDS NEARBY SIGNALS</div></div>
+      </div>
+      <div class="controls-hint">WASD MOVE <span>·</span> SPACE JUMP <span>·</span> E SCAN <span>·</span> P SETTINGS <span>·</span> ESC RELEASE MOUSE</div>
+    </section>
+
+    <div id="kill-feed" class="kill-feed"></div>
+    <div id="toast" class="toast hidden"></div>
+
+    <section id="settings-screen" class="settings-screen hidden" aria-modal="true" role="dialog" aria-labelledby="settings-title">
+      <div class="settings-panel">
+        <div class="settings-heading">
+          <div>
+            <div class="eyebrow">CUSTOMIZE YOUR EXPERIENCE</div>
+            <h2 id="settings-title">GRAPHICS <span>&amp; SETTINGS</span></h2>
+            <p class="settings-intro">Changes apply immediately and are saved on this device.</p>
+          </div>
+          <button id="close-settings" class="settings-close" aria-label="Close settings">×</button>
+        </div>
+
+        <div class="settings-grid">
+          <label class="setting-row" for="setting-mesh">
+            <span><strong>WORLD MESH DETAIL</strong><small>Controls the amount of rock geometry drawn.</small></span>
+            <select id="setting-mesh"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+          </label>
+          <label class="setting-row" for="setting-foliage">
+            <span><strong>FOLIAGE</strong><small>Controls the number of trees across the island.</small></span>
+            <select id="setting-foliage"><option value="off">Off</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+          </label>
+          <label class="setting-row" for="setting-shadows">
+            <span><strong>SHADOWS</strong><small>Real-time directional shadow maps.</small></span>
+            <select id="setting-shadows"><option value="off">Off</option><option value="low">Low · 512</option><option value="high">High · 2048</option></select>
+          </label>
+          <label class="setting-row" for="setting-textures">
+            <span><strong>TERRAIN TEXTURES</strong><small>Generated grass detail on the island surface.</small></span>
+            <select id="setting-textures"><option value="off">Off</option><option value="low">Low · 256</option><option value="high">High · 1024</option></select>
+          </label>
+          <label class="setting-row" for="setting-distance">
+            <span><strong>VIEW DISTANCE</strong><small>How far scenery remains visible.</small></span>
+            <select id="setting-distance"><option value="low">Near</option><option value="medium">Far</option><option value="high">Epic</option></select>
+          </label>
+          <label class="setting-row" for="setting-effects">
+            <span><strong>EFFECTS</strong><small>Scanner waves and storm visual effects.</small></span>
+            <select id="setting-effects"><option value="off">Off</option><option value="low">Low</option><option value="high">High</option></select>
+          </label>
+          <label class="setting-row setting-range" for="setting-render-scale">
+            <span><strong>RENDER SCALE</strong><small>Lower values improve performance.</small></span>
+            <span class="range-control"><input id="setting-render-scale" type="range" min="50" max="100" step="5" value="100"><output id="render-scale-value">100%</output></span>
+          </label>
+          <label class="setting-row setting-range" for="setting-sensitivity">
+            <span><strong>MOUSE SENSITIVITY</strong><small>Camera turning speed.</small></span>
+            <span class="range-control"><input id="setting-sensitivity" type="range" min="50" max="200" step="5" value="100"><output id="sensitivity-value">100%</output></span>
+          </label>
+        </div>
+
+        <div class="settings-footer">
+          <span id="settings-performance-note">Tip: Low mesh detail, shadows off and 70% render scale can help slower GPUs.</span>
+          <div class="settings-actions">
+            <button id="reset-settings" class="button button-secondary">RESET</button>
+            <button id="close-settings-bottom" class="button button-primary">DONE</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="end-screen" class="screen hidden">
+      <div class="menu-card end-card">
+        <div class="eyebrow">MATCH REPORT</div>
+        <h2 id="end-title">MATCH OVER</h2>
+        <p id="end-copy">The island is resetting.</p>
+        <button id="return-menu" class="button button-primary">RETURN TO MENU</button>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
